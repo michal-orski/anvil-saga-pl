@@ -2,6 +2,21 @@
 
 Nieoficjalna polska lokalizacja gry **Anvil Saga**: 9 815 rekordów interfejsu, zadań i dialogów. Działa na lokalnej kopii gry — **repozytorium nie zawiera oryginalnego `resources.assets`**.
 
+## Zrzuty ekranu
+
+Poniżej przedstawiono przykładowe ekrany gry
+Anvil Saga z zainstalowanym polskim tłumaczeniem.
+
+![Polskie menu](screenshots/scr1.png)
+
+![Polski interfejs](screenshots/scr2.png)
+
+![Dialogi po polsku](screenshots/scr3.png)
+
+![Zarządzanie kuźnią](screenshots/scr4.png)
+
+![Polskie zadania](screenshots/scr5.png)
+
 ## Instalacja — bez plików `.exe`, Pythona, Go i Unity
 
 Pobierz **cały** projekt (GitHub → **Code → Download ZIP**), rozpakuj, zamknij grę i uruchom skrypt właściwy dla systemu. Nie pobieraj samych plików `.cmd` lub `.sh`: potrzebują katalogów `scripts/` i `data/` obok siebie.
