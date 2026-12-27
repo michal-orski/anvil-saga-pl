@@ -1,38 +1,19 @@
-# Private original data and generated backups; never publish game assets
+# Private original Unity assets, exported texts and local backups
 /work/
-references/
 *.assets
 *.assets.*
 *.bak
+*.anvil-saga-pl.original.bak
+*.anvil-saga-pl.state.json
+
+# Temporary / test files
+*.tmp
 *.zip
-*.pyc
-__pycache__/
-.pytest_cache/
-.vscode/
-.idea/
 *.log
-.env
-.env.*
-*.orig
-*.orig.*
+.DS_Store
 *.swp
 *~
-.DS_Store
-
-# Old cumulative exports accidentally copied to repository root
-/translation_pl_etap*.tsv
-/translation_pl_QA*.tsv
-/translation_pl_skeleton.tsv
-/anvil-saga-pl-starter*.zip
-/anvil-saga-pl-etap*.zip
-
-# Local-only Steam assets and installer state
-/resources.assets
-*.anvil-saga-pl.state.json
-*.anvil-saga-pl.original.bak
-__pypackages__/
-
-# Binaries and local/release builds generated from Go source
+__pycache__/
+*.pyc
 /bin/
 /dist/
-/.tmp-*/

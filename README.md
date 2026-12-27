@@ -1,100 +1,91 @@
-# Anvil Saga PL — nieoficjalne spolszczenie (beta)
+# Anvil Saga — polskie tłumaczenie
 
-Polska lokalizacja gry **Anvil Saga**: interfejs, opisy, samouczek i dialogi. Projekt społecznościowy, niepowiązany oficjalnie z twórcami gry.
+Nieoficjalna polska lokalizacja gry **Anvil Saga**: 9 815 rekordów interfejsu, zadań i dialogów. Działa na lokalnej kopii gry — **repozytorium nie zawiera oryginalnego `resources.assets`**.
 
-## Najważniejsze informacje
+## Instalacja — bez plików `.exe`, Pythona, Go i Unity
 
-- **9815/9815** rekordów `Locale` ma polskie tłumaczenie (**QA03**).
-- Obsługiwany rozpoznany format: **Unity SerializedFile v20** i zasób `Locale` o 9815 rekordach.
-- Polska wersja zastępuje język `Русский` w ustawieniach gry. Nie dodaje osobnego wyboru `Polski`.
-- Test instalacji w grze na Linux/Steam — pozytywny. Windows x64 wymaga jeszcze rzeczywistego testu.
-- **Do instalacji i odinstalowania NIE trzeba instalować Pythona, Go, Unity Editor ani Unity Hub.** Wystarczy zainstalowana gra oraz pliki z odpowiedniego wydania ZIP. Steam nie musi być uruchomiony.
+Pobierz **cały** projekt (GitHub → **Code → Download ZIP**), rozpakuj, zamknij grę i uruchom skrypt właściwy dla systemu. Nie pobieraj samych plików `.cmd` lub `.sh`: potrzebują katalogów `scripts/` i `data/` obok siebie.
 
-## Instalacja — wybierz wydanie odpowiednie dla systemu
-
-Pobierz odpowiedni **gotowy pakiet** z sekcji [Releases](https://github.com/michal-orski/anvil-saga-pl/releases). **Nie używaj przycisku „Code → Download ZIP” do instalacji**, ponieważ archiwum źródeł nie zawiera skompilowanych programów `bin/`.
-
-| System | Pakiet ZIP | Instalacja | Odinstalowanie |
+| System | Instalacja | Odinstalowanie | Wbudowany mechanizm |
 |---|---|---|---|
-| Linux x86-64 | `anvil-saga-pl-linux-x64.zip` | `install-linux.sh` | `uninstall-linux.sh` |
-| Windows x64 | `anvil-saga-pl-windows-x64.zip` | `install-windows.cmd` | `uninstall-windows.cmd` |
+| Windows 10/11 | `install-windows.cmd` (dwuklik) | `uninstall-windows.cmd` | Windows PowerShell 5.1 i .NET obecne w Windows |
+| Linux | `./install-linux.sh` | `./uninstall-linux.sh` | Bash, Perl 5 i standardowe moduły Perla (`Digest::SHA`, `JSON::PP`, `Encode`) |
 
-**Przed wykonaniem operacji zamknij grę** i poczekaj na zakończenie aktualizacji Steam. Nie używaj `sudo`.
+**Perl:** na Linux Mint i wielu dystrybucjach jest zwykle preinstalowany. Jeśli nie, skrypt wyświetli błąd; nie jest to instalator całkowicie niezależny od narzędzi systemowych. **Nie jest wymagany Python, Go ani Unity Editor/Hub.**
 
-### Linux
+Skrypt automatycznie sprawdza standardowe biblioteki Steam i dodatkowe lokalizacje zapisane w `libraryfolders.vdf` oraz `appmanifest_1587540.acf`. Następnie pokazuje lokalizację i pozwala **zaakceptować ją lub wpisać własną ścieżkę**; ręczne wskazanie folderu działa także w przypadku braku automatycznego wykrycia.
 
-Rozpakuj ZIP do dowolnego folderu, a następnie uruchom w nim:
+### Linux — terminal
 
 ```bash
+chmod +x install-linux.sh uninstall-linux.sh
 ./install-linux.sh
 ```
 
-Aby cofnąć spolszczenie:
+Aby tylko sprawdzić znalezione lokalizacje:
 
 ```bash
-./uninstall-linux.sh
-```
-
-### Windows
-
-Rozpakuj ZIP, następnie dwukrotnie kliknij `install-windows.cmd`. Aby przywrócić oryginalną wersję, kliknij `uninstall-windows.cmd`. Windows może wyświetlić ostrzeżenie dla niepodpisanego programu; pliki nie zawierają Pythona ani środowiska Unity.
-
-### Automatyczne wykrywanie i własna ścieżka
-
-Instalatory wyszukują Anvil Saga w domyślnych i dodatkowych bibliotekach Steam zapisanych w `libraryfolders.vdf` oraz w manifeście gry **1587540**. Na Windows sprawdzają także typowe lokalizacje i rejestr Steam; na Linux instalacje natywne, Flatpak i Snap.
-
-Po uruchomieniu możesz wybrać znalezioną instalację albo opcję **M — własna ścieżka**. Potwierdź wybraną lokalizację przed zapisem. Narzędzia najpierw sprawdzają zasób bez modyfikacji i dopiero potem pytają o wykonanie zmian.
-
-Możesz również użyć poleceń bez interaktywnego menu:
-
-```bash
-# Linux — pokaż znalezione instalacje
 ./install-linux.sh --list
-
-# Linux — tylko podgląd, bez zapisu
-./install-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --non-interactive
-
-# Linux — wykonanie instalacji
-./install-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --apply
-
-# Linux — cofnięcie instalacji
-./uninstall-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --apply
 ```
+
+Aby wskazać katalog gry bez dialogu i wykonać podgląd **bez zapisu**:
+
+```bash
+./install-linux.sh --game-dir '/ścieżka/do/Anvil Saga' --non-interactive
+```
+
+Dopiero po weryfikacji:
+
+```bash
+./install-linux.sh --game-dir '/ścieżka/do/Anvil Saga' --non-interactive --apply
+```
+
+### Windows — terminal (opcjonalnie)
+
+Po rozpakowaniu można też użyć:
 
 ```bat
-:: Windows — wskaż własny katalog
-install-windows.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
-
-:: Windows — przywróć oryginał
-uninstall-windows.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
+install-windows.cmd -List
+install-windows.cmd -GameDir "D:\SteamLibrary\steamapps\common\Anvil Saga"
+uninstall-windows.cmd -GameDir "D:\SteamLibrary\steamapps\common\Anvil Saga"
 ```
 
-Obsługiwane są `--list`, `--game-dir`, `--non-interactive`, `--apply`, `ANVIL_SAGA_GAME_DIR`, `STEAM_PATH`, `STEAM_DIR` i `STEAMROOT`. `--apply` jest wymagane do automatycznego zapisu bez potwierdzania; samo uruchomienie nieinteraktywne domyślnie wykonuje tylko podgląd. Jeśli wybrano kilka instalacji i nie ma terminala interaktywnego, należy wskazać katalog parametrem. `STEAM_PATH` ogranicza wykrywanie do wskazanej instalacji Steam i jej bibliotek.
+Bez parametrów skrypt uruchomiony dwuklikiem zapyta o ścieżkę i potwierdzenie. Z parametrem `-Apply` można zatwierdzić zapis. Nie ma potrzeby instalowania programu `.exe` ani zmieniania globalnych ustawień PowerShell.
 
-## Bezpieczeństwo i odinstalowanie
+### Włącz język polski
 
-- Instalator odczytuje własny `data/translation_pl.tsv` i modyfikuje **lokalny** plik gry `Anvil Saga_Data/resources.assets`. Nie zawiera ani nie pobiera plików Unity z internetu.
-- Wykorzystuje istniejący zasób lokalizacji — **nie wymaga Unity Editor ani zainstalowanego Unity**.
-- Przed pierwszą instalacją tworzy kopię `resources.assets.anvil-saga-pl.original.bak` i stan `resources.assets.anvil-saga-pl.state.json` w katalogu gry.
-- Nie nadpisuje nieznanej kopii zapasowej, nie usuwa cudzych modyfikacji i odmawia odinstalowania, jeśli gra została zmieniona po instalacji.
-- Pliki kopii i stanu są zgodne z wcześniejszym instalatorem Python (schema 1). Nie usuwaj ich ręcznie.
-- Po instalacji w ustawieniach gry wybierz **Русский**, aby zobaczyć polskie tłumaczenie.
+W grze wybierz **Settings → Language → Русский** (druga pozycja). Zastępujemy rosyjski slot, zachowując angielskie identyfikatory źródłowe.
 
-## Dla programistów
+## Zabezpieczenia
 
-Źródła samodzielnego instalatora znajdują się w `cmd/` i `internal/` (Go, tylko biblioteka standardowa). **Go jest potrzebne wyłącznie do kompilacji, nie użytkownikom.** Skrypt `scripts/build-release.sh` kompiluje programy dla Linux amd64 i Windows amd64 i tworzy dwa ZIP-y gotowe do udostępnienia. GitHub Actions buduje je automatycznie jako artefakty CI; publiczne wydanie GitHub Release należy utworzyć świadomie.
+- Instalator odczytuje tylko lokalne `Anvil Saga_Data/resources.assets` i wymaga formatu Unity SerializedFile v20.
+- Przed instalacją tworzy `resources.assets.anvil-saga-pl.original.bak` oraz `resources.assets.anvil-saga-pl.state.json` w katalogu gry.
+- Weryfikuje sumy SHA-256 przed zmianą i przed odinstalowaniem. Odmówi pracy, jeżeli plik został zmieniony zewnętrznie lub wykryto potencjalnie kolidującą kopię innego moda.
+- **Podgląd** (bez `--apply` na Linux lub `-Apply` na Windows) nie zapisuje plików.
+- Odinstalowanie przywraca oryginał. Można też skorzystać ze Steam → Właściwości → Zainstalowane pliki → Sprawdź spójność plików gry.
+- Przed operacją zamknij grę. Nie usuwaj ręcznie kopii `.bak` i pliku `.state.json`, dopóki spolszczenie jest zainstalowane.
 
-```bash
-go test ./...
-bash scripts/build-release.sh
+## Struktura
+
+```text
+anvil-saga-pl/
+├── install-linux.sh
+├── uninstall-linux.sh
+├── install-windows.cmd
+├── uninstall-windows.cmd
+├── scripts/
+│   ├── linux/patcher.pl
+│   └── windows/patcher.ps1
+├── data/translation_pl.tsv
+├── .gitignore
+├── .gitattributes
+└── README.md
 ```
 
-Opcjonalne narzędzia dla opiekunów projektu nadal są napisane w Pythonie 3, ale **nie są używane przez instalatory**: `tools/anvilsaga.py`, `tools/check_translations.py`, `scripts/preflight_publication.py` i testy w `tests/`. Pomagają analizować źródła i prowadzić QA. Nie są dołączane do paczek dla użytkowników.
+Oryginalne zasoby, prywatne eksporty i kopie testowe nigdy nie trafiają do repozytorium.
 
-## Dokumentacja
+## Status i ograniczenia
 
-[Stan prac](docs/STATUS.md) · [Glosariusz](docs/GLOSSARY.md) · [Zasady tłumaczenia](docs/TRANSLATION.md) · [QA02](docs/QA02.md) · [QA03](docs/QA03.md)
+Tłumaczenie: **9 815 / 9 815**. Poprzednia wersja spolszczenia została sprawdzona w grze na Linux. Nowy **skrypt linuksowy** porównano bajt po bajcie z poprzednim patchem na syntetycznym zasobie 9 815 tekstów. **Skrypt PowerShell na Windows wymaga weryfikacji na rzeczywistym Windows 10/11**, zanim wydamy wersję stabilną. Nie interpretuj samego pokrycia tekstów jako gwarancji kompletnej korekty językowej.
 
-## Prawa i dystrybucja
-
-Projekt nie jest oficjalnym tłumaczeniem. Repozytorium i pakiety instalacyjne nie zawierają zasobów ani binariów oryginalnej gry. Projekt francuski `bret17/anvil-saga-fr` stanowił materiał pomocniczy; jego plików nie dołączamy. Możliwość dystrybucji przekładu oraz licencja autorskiego kodu wymagają odrębnego rozstrzygnięcia z właścicielami praw. Brak pliku `LICENSE` nie stanowi zgody na wykorzystanie kodu lub tłumaczenia.
+Narzędzia instalacyjne w tym repozytorium zostały opracowane niezależnie; francuski projekt `bret17/anvil-saga-fr` stanowił jedynie punkt odniesienia dla układu projektu. Prawa do gry i jej tekstów należą do ich właścicieli; publikacja przekładu może wymagać ich zgody.

@@ -1,10 +1,6 @@
-# Stable text files across Linux and Windows checkouts
-*.tsv text eol=lf
-*.py text eol=lf
 *.sh text eol=lf
-*.md text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
+*.pl text eol=lf
 *.cmd text eol=crlf
-*.go text eol=lf
-go.mod text eol=lf
+*.ps1 text eol=crlf
+*.tsv text eol=lf
+*.md text eol=lf
