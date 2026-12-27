@@ -7,7 +7,7 @@ Nieoficjalne polskie tłumaczenie gry **Anvil Saga**. Projekt ma być przenośny
 ## Pliki i ścieżki
 
 - Katalog projektu ustalaj względem lokalizacji bieżącego skryptu (`__file__` w Pythonie, katalog skryptu w Bash/CMD).
-- Katalog gry podaje użytkownik przez `--game-dir` lub zmienną `ANVIL_SAGA_GAME_DIR`. Nie zakładaj konkretnej ścieżki instalacji Steam.
+- W skryptach systemowych wykrywaj grę z bibliotek Steam i manifestu 1587540. Użytkownik może zawsze poprawić ścieżkę lub podać `--game-dir` / `ANVIL_SAGA_GAME_DIR`. Nie zakładaj konkretnej ścieżki instalacji Steam.
 - `data/translation_pl.tsv` jest publiczną tabelą tłumaczenia; `work/source_english.tsv` jest prywatnym eksportem oryginalnego tekstu gry.
 - **Nie publikuj** `work/`, angielskich źródeł, `resources.assets`, kopii zapasowych, plików stanu, tokenów i prywatnych konfiguracji.
 - Do repozytorium nie dołączaj oryginalnych plików francuskiego projektu `bret17/anvil-saga-fr`; to wyłącznie materiał pomocniczy, którego warunki użycia należy szanować.
@@ -28,7 +28,7 @@ python3 -m tools.check_translations  # wymaga prywatnego źródła work/source_e
 python3 scripts/preflight_publication.py
 ```
 
-- Instalator i deinstalator bez `--apply` działają w trybie podglądu.
+- Niskopoziomowy patcher bez `--apply` zawsze działa w trybie podglądu. Skrypty systemowe pokazują podgląd, a w sesji interaktywnej pytają o potwierdzenie; `--non-interactive` zachowuje tryb podglądu bez `--apply`.
 - `--apply` uruchamiaj dopiero po zamknięciu gry i po sprawdzeniu ścieżki oraz kopii zapasowej.
 - Patcher obsługuje tylko zweryfikowany format Unity SerializedFile v20. Nie obchodzić zabezpieczeń przy niezgodnej wersji gry.
 - Testuj w grze polskie znaki, menu, dialogi i dłuższe etykiety. Windows nie został jeszcze praktycznie zweryfikowany.

@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import struct
 import sys
 import tempfile
@@ -364,6 +365,18 @@ def running_game() -> bool:
                     return True
             except (OSError, PermissionError):
                 continue
+    elif sys.platform == "win32":
+        # Avoid rewriting a live Unity asset while the Windows game is running.
+        try:
+            tasks = subprocess.run(["tasklist", "/FO", "CSV", "/NH"],
+                                   capture_output=True, text=True, errors="replace",
+                                   timeout=8, check=False)
+            if tasks.returncode == 0:
+                for item in csv.reader(tasks.stdout.splitlines()):
+                    if item and item[0].strip().lower() in ("anvil saga.exe", "anvilsaga.exe"):
+                        return True
+        except (OSError, subprocess.TimeoutExpired):
+            pass
     return False
 
 

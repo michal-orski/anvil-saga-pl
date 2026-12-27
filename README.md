@@ -12,60 +12,86 @@ Polskie tłumaczenie gry **Anvil Saga**: interfejs, opisy, samouczek i dialogi. 
 
 Repozytorium zawiera autorskie narzędzia i polskie tłumaczenie, **nie zawiera oryginalnych plików gry**. Wymaga Pythona 3; zewnętrzne paczki Pythona nie są wymagane.
 
-## Jak znaleźć katalog gry
+## Instalatory dla Linux i Windows
 
-Otwórz **Steam → Biblioteka → Anvil Saga → Właściwości → Zainstalowane pliki → Przeglądaj**. Skopiuj ścieżkę otwartego katalogu **Anvil Saga** (tego, który zawiera `Anvil Saga_Data`). Gra może być zainstalowana w dowolnej bibliotece Steam.
+Projekt dostarcza cztery osobne skrypty:
 
-Pobrane repozytorium można umieścić w **dowolnym katalogu**. Nie musi znajdować się obok gry.
+| System | Instalacja | Odinstalowanie |
+|---|---|---|
+| Linux / Steam / Proton | `install-linux.sh` | `uninstall-linux.sh` |
+| Windows / Steam | `install-windows.cmd` | `uninstall-windows.cmd` |
 
-## Instalacja — Linux
+**Automatyczne wykrywanie:** instalatory sprawdzają katalog Steama, jego plik `libraryfolders.vdf` i manifest gry (`appmanifest_1587540.acf`), także w dodatkowych bibliotekach Steam. Na Linux obsługiwane są typowe instalacje Steam, Steam Flatpak i ścieżka używana przez Debiana/Ubuntu; na Windows instalacja Steam może zostać wykryta również przez rejestr systemowy. Wykrywane są tylko katalogi zawierające `Anvil Saga_Data/resources.assets`.
 
-Zamknij grę i upewnij się, że Steam nie aktualizuje jej plików. Otwórz terminal w katalogu pobranego repozytorium i uruchom najpierw podgląd:
+**Wybór lokalizacji:** gdy uruchomisz skrypt interaktywnie, zobaczysz znalezione katalogi i będziesz mógł wybrać jeden z nich **lub podać własny**. Również wówczas, gdy gra została znaleziona automatycznie. Lokalizacja repozytorium i gry może być dowolna.
 
-```bash
-./install.sh --game-dir "/ścieżka/do/Anvil Saga"
-```
+**Zasady bezpieczeństwa:** najpierw wykonywany jest podgląd bez zapisu. Dopiero po potwierdzeniu (`t`) instalator zmienia plik gry. Gdy wywołasz skrypt w nieinteraktywnym terminalu / automatyzacji, samo wykonanie bez `--apply` nie zapisuje zmian. Nie używaj `sudo`.
 
-Jeżeli wynik poprawnie identyfikuje zasób i wskazuje pełne dopasowanie, wykonaj instalację:
+### Linux — instalacja
 
-```bash
-./install.sh --game-dir "/ścieżka/do/Anvil Saga" --apply
-```
-
-`/ścieżka/do/Anvil Saga` jest **symbolem zastępczym** — wstaw rzeczywistą lokalizację wskazaną przez Steam. Nie używaj `sudo`.
-
-Możesz również jednorazowo ustawić zmienną środowiskową (działa we wszystkich poleceniach narzędzia):
+Zamknij grę oraz upewnij się, że Steam nie aktualizuje jej plików. W terminalu w katalogu repozytorium uruchom:
 
 ```bash
-export ANVIL_SAGA_GAME_DIR="/ścieżka/do/Anvil Saga"
-./install.sh                 # podgląd
-./install.sh --apply         # instalacja
+./install-linux.sh
 ```
 
-Po instalacji uruchom grę i w ustawieniach języka wybierz **`Русский`** — w tym miejscu wyświetla się polskie tłumaczenie.
-
-## Odinstalowanie — Linux
-
-Po zamknięciu gry:
+Wybierz wykrytą lub własną lokalizację, sprawdź komunikat podglądu i potwierdź instalację. Jeśli chcesz wskazać katalog od razu:
 
 ```bash
-./uninstall.sh --game-dir "/ścieżka/do/Anvil Saga"           # podgląd
-./uninstall.sh --game-dir "/ścieżka/do/Anvil Saga" --apply   # przywrócenie
+./install-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --non-interactive  # tylko podgląd
+./install-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --apply
 ```
 
-Instalator zapisuje kopię i plik stanu **obok oryginalnego `resources.assets`**, a odinstalowanie weryfikuje sumy SHA-256. Nie usuwaj ich ręcznie. Przy konfliktach z innymi modami lub po aktualizacji gry nie próbuj wymuszać nadpisania pliku — sprawdź stan instalacji.
+W **interaktywnym terminalu** pierwsze polecenie również może poprosić o zatwierdzenie po podglądzie. Jeśli chcesz mieć pewność, że polecenie wyłącznie pokazuje podgląd, dodaj `--non-interactive`.
 
-## Windows (wersja eksperymentalna)
+### Linux — odinstalowanie
 
-Zainstaluj Python 3 z obsługą polecenia `py -3`, otwórz `cmd.exe` w katalogu repozytorium i podaj katalog gry w parametrze `--game-dir`:
+```bash
+./uninstall-linux.sh
+```
+
+Albo z ręcznie wskazanym katalogiem gry:
+
+```bash
+./uninstall-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --non-interactive  # podgląd
+./uninstall-linux.sh --game-dir "/ścieżka/do/Anvil Saga" --apply
+```
+
+### Windows — instalacja
+
+Zainstaluj **Python 3** (polecenie `py -3` albo `python`), a następnie uruchom skrypt dwuklikiem lub w `cmd.exe`:
 
 ```bat
-install.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga"
-install.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
-uninstall.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
+install-windows.cmd
 ```
 
-Pokazana lokalizacja jest **przykładowa**, nie wymagana. Na Windows wykonano tylko testy pośrednie; zalecamy ostrożność i ręczny backup przed pierwszym użyciem. Najpierw uruchom podgląd bez `--apply`.
+Zobaczysz znalezioną lokalizację gry i możliwość wpisania własnej ścieżki. Alternatywnie:
+
+```bat
+install-windows.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
+```
+
+### Windows — odinstalowanie
+
+```bat
+uninstall-windows.cmd
+```
+
+Możesz również podać własną lokalizację:
+
+```bat
+uninstall-windows.cmd --game-dir "D:\SteamLibrary\steamapps\common\Anvil Saga" --apply
+```
+
+**Windows wymaga jeszcze rzeczywistych testów na komputerze z tym systemem.** Wykrywanie lokalizacji Windows i logika instalacji zostały przetestowane syntetycznie, ale samo wykonywanie plików `.cmd` nie było możliwe w środowisku testowym Linux.
+
+### Opcje zaawansowane
+
+`--list` pokazuje znalezione instalacje bez żadnych zmian. `--game-dir` wybiera katalog bez menu (można podać też katalog `Anvil Saga_Data` albo plik `resources.assets`). `--non-interactive` wyłącza pytania. `--apply` pozwala na zapis po udanym podglądzie; przy wielu wykrytych grach w trybie bez pytań trzeba jawnie podać `--game-dir`. Zmienna `ANVIL_SAGA_GAME_DIR` bezpośrednio wybiera wskazany katalog gry (pierwszeństwo ma parametr `--game-dir`). Zmienna `STEAM_PATH` pozwala wskazać katalog klienta Steam; gdy jest ustawiona, wyszukiwanie odbywa się tylko w tym katalogu i w bibliotekach wymienionych w jego `libraryfolders.vdf`, bez przeszukiwania innych domyślnych lokalizacji. Analogicznie działają `STEAM_DIR` i `STEAMROOT`.
+
+Gdy automatyczne wykrywanie nie znajdzie gry, Steam umożliwia sprawdzenie jej lokalizacji: **Biblioteka → Anvil Saga → Właściwości → Zainstalowane pliki → Przeglądaj**. Wklej ścieżkę do instalatora.
+
+Po instalacji uruchom grę i wybierz język **`Русский`**, który jest zastępowany polskim tłumaczeniem. Skrypt tworzy oryginalną kopię `resources.assets` i metadane odinstalowania obok pliku gry. Nie usuwaj ich ręcznie. Odinstalowanie weryfikuje sumy SHA-256 i odmawia nadpisania pliku w przypadku konfliktu z innym modem albo aktualizacją gry.
 
 ## Narzędzia i testy
 

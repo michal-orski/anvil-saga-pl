@@ -17,6 +17,6 @@ jobs:
       - name: Public repository preflight
         run: python3 scripts/preflight_publication.py
       - name: Shell syntax
-        run: bash -n install.sh uninstall.sh
+        run: bash -n install-linux.sh uninstall-linux.sh
       - name: Python syntax
-        run: python3 -m py_compile tools/anvilsaga.py tools/check_translations.py scripts/cleanup_project.py scripts/preflight_publication.py
+        run: python3 -m py_compile tools/game_launcher.py tools/anvilsaga.py tools/check_translations.py scripts/cleanup_project.py scripts/preflight_publication.py
