@@ -1,0 +1,22 @@
+name: Patcher tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic Unity patcher and cleanup tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Public repository preflight
+        run: python3 scripts/preflight_publication.py
+      - name: Shell syntax
+        run: bash -n install.sh uninstall.sh
+      - name: Python syntax
+        run: python3 -m py_compile tools/anvilsaga.py tools/check_translations.py scripts/cleanup_project.py scripts/preflight_publication.py
