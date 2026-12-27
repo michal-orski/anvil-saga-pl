@@ -1,11 +1,14 @@
 @echo off
 setlocal
-where py >nul 2>nul
-if %ERRORLEVEL% EQU 0 (
-    py -3 "%~dp0tools\game_launcher.py" install %*
-) else (
-    python "%~dp0tools\game_launcher.py" install %*
+chcp 65001 >nul 2>nul
+set "PROGRAM=%~dp0bin\anvil-saga-pl.exe"
+if not exist "%PROGRAM%" (
+  echo BLAD: Brak programu bin\anvil-saga-pl.exe
+  echo Pobierz kompletne wydanie Windows z GitHub Releases.
+  if "%~1"=="" pause
+  exit /b 2
 )
+"%PROGRAM%" install %*
 set "RESULT=%ERRORLEVEL%"
 if "%~1"=="" pause
 exit /b %RESULT%

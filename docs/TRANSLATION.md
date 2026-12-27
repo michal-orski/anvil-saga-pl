@@ -1,12 +1,9 @@
-# Zasady tłumaczenia i wydania
+# Tłumaczenie i warstwa techniczna
 
-- Język źródłowy: angielski z legalnie posiadanej kopii gry. Francuski projekt jest wyłącznie pomocą kontekstową, bez kopiowania jego plików.
-- Publiczna tabela: `data/translation_pl.tsv` z kolumnami `line`, `key_sha256`, `pl` (obecna wersja **QA03**).
-- Prywatny eksport EN: `work/source_english.tsv`; nigdy nie publikować.
-- Nie zmieniaj `line` i `key_sha256`; zachowuj znaczniki formatowania, zmienne i dosłowne sekwencje `\n`.
-- Powtórzone angielskie teksty porównuj, ale warianty zależne od osoby, płci i przedmiotu mogą wymagać różnych polskich form.
-- Wszystkie korekty rejestruj z numerem wiersza w dokumentacji QA.
-- Przed instalacją wykonaj kontrolę `python3 -m tools.check_translations` (jeśli masz źródło EN) i podgląd `./install-linux.sh --game-dir "<KATALOG_GRY>" --non-interactive`.
-- Skrypty systemowe automatycznie wykrywają grę przez biblioteki Steam, a lokalizację można wskazać przez `--game-dir` lub `ANVIL_SAGA_GAME_DIR`. Katalog projektu jest wyznaczany automatycznie.
-- Nie usuwaj kopii oryginału gry przy sprzątaniu katalogu projektu. Backup stanu instalatora jest w katalogu gry, nie w repozytorium.
-- Nie ogłaszaj pełnej zgodności z Windows ani z innymi wersjami Unity bez testów.
+Oryginalny zasób `Locale` jest przechowywany w pliku Unity `Anvil Saga_Data/resources.assets` w instalacji gracza. Publiczne spolszczenie nie zawiera oryginału gry. `data/translation_pl.tsv` to 9815 numerowanych wierszy z `key_sha256` i polskim tekstem.
+
+Instalator podmienia kolumnę językową rosyjską na polską; w grze należy wybrać `Русский`. Zachowuje klucze, oryginalny język angielski, tokeny i format Unity SerializedFile v20.
+
+Wersja użytkownika końcowego (Go) nie wymaga żadnych dodatkowych środowisk uruchomieniowych. Python pozostaje opcjonalnym narzędziem deweloperskim do eksportu źródeł i audytu tekstów.
+
+Do testowania dialogów należy zweryfikować polskie znaki, długie etykiety, odmianę nazw własnych, teksty wyborów i zgodność dialogów z wydarzeniami fabularnymi.

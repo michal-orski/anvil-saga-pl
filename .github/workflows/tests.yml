@@ -1,22 +1,35 @@
-name: Patcher tests
+name: Patcher and release packages
 on:
   push:
   pull_request:
 permissions:
   contents: read
 jobs:
-  tests:
+  tests-and-packages:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Synthetic Unity patcher and cleanup tests
+      - name: Go installer tests (no Python or Unity runtime)
+        run: go test ./... -v
+      - name: Developer regression tests (Python not included in user packages)
         run: python3 -m unittest discover -s tests -v
       - name: Public repository preflight
         run: python3 scripts/preflight_publication.py
-      - name: Shell syntax
-        run: bash -n install-linux.sh uninstall-linux.sh
-      - name: Python syntax
-        run: python3 -m py_compile tools/game_launcher.py tools/anvilsaga.py tools/check_translations.py scripts/cleanup_project.py scripts/preflight_publication.py
+      - name: Check shell syntax
+        run: bash -n install-linux.sh uninstall-linux.sh scripts/build-release.sh
+      - name: Build standalone Linux and Windows x64 release ZIP files
+        run: bash scripts/build-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anvil-saga-pl-linux-x64
+          path: dist/anvil-saga-pl-linux-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anvil-saga-pl-windows-x64
+          path: dist/anvil-saga-pl-windows-x64.zip

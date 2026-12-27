@@ -31,3 +31,8 @@ __pycache__/
 *.anvil-saga-pl.state.json
 *.anvil-saga-pl.original.bak
 __pypackages__/
+
+# Binaries and local/release builds generated from Go source
+/bin/
+/dist/
+/.tmp-*/
