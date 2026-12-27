@@ -17,7 +17,7 @@ Anvil Saga z zainstalowanym polskim tłumaczeniem.
 
 ![Polskie zadania](screenshots/scr5.png)
 
-## Instalacja — bez plików `.exe`, Pythona, Go i Unity
+## Instalacja
 
 Pobierz **cały** projekt (GitHub → **Code → Download ZIP**), rozpakuj, zamknij grę i uruchom skrypt właściwy dla systemu. Nie pobieraj samych plików `.cmd` lub `.sh`: potrzebują katalogów `scripts/` i `data/` obok siebie.
 
@@ -26,7 +26,7 @@ Pobierz **cały** projekt (GitHub → **Code → Download ZIP**), rozpakuj, zamk
 | Windows 10/11 | `install-windows.cmd` (dwuklik) | `uninstall-windows.cmd` | Windows PowerShell 5.1 i .NET obecne w Windows |
 | Linux | `./install-linux.sh` | `./uninstall-linux.sh` | Bash, Perl 5 i standardowe moduły Perla (`Digest::SHA`, `JSON::PP`, `Encode`) |
 
-**Perl:** na Linux Mint i wielu dystrybucjach jest zwykle preinstalowany. Jeśli nie, skrypt wyświetli błąd; nie jest to instalator całkowicie niezależny od narzędzi systemowych. **Nie jest wymagany Python, Go ani Unity Editor/Hub.**
+**Perl:** na Linux Mint i wielu dystrybucjach jest zwykle preinstalowany. Jeśli nie, skrypt wyświetli błąd; nie jest to instalator całkowicie niezależny od narzędzi systemowych.
 
 Skrypt automatycznie sprawdza standardowe biblioteki Steam i dodatkowe lokalizacje zapisane w `libraryfolders.vdf` oraz `appmanifest_1587540.acf`. Następnie pokazuje lokalizację i pozwala **zaakceptować ją lub wpisać własną ścieżkę**; ręczne wskazanie folderu działa także w przypadku braku automatycznego wykrycia.
 
@@ -98,8 +98,6 @@ Jeśli podgląd przechodzi, ale zapis kończy się błędem, **nie ponawiaj inst
 - `resources.assets.anvil-saga-pl.state.json` — stan ukończonej instalacji.
 
 Nie usuwaj ani nie zmieniaj tych plików bez porównania sum SHA-256. W szczególności zachowaj kopię `.bak`, jeżeli istnieje. Po aktualizacji patchera zalecamy najpierw próbę instalacji i deinstalacji **na kopii pliku gry**, a dopiero później pracę na oryginalnym katalogu Steam.
-
-W wersji Windows poprawiono atomową wymianę pliku (`File.Replace`): trzeci argument ma teraz poprawną, tymczasową ścieżkę zamiast wartości `null`. Test instalacji na rzeczywistym Windows wymaga ponownego potwierdzenia po tej zmianie.
 
 ## Struktura
 
