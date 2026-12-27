@@ -5,6 +5,7 @@ param(
   [ValidateSet('install','uninstall')][string]$Action='install',
   [string]$GameDir='',
   [switch]$Apply,
+  [switch]$Preview,
   [switch]$List,
   [switch]$NonInteractive
 )
@@ -179,10 +180,30 @@ function ReadState([string]$asset,[string]$backup,[string]$state){
  return $s
 }
 function AtomicWrite([string]$file,[byte[]]$bytes){
- $temp=$file+'.tmp.'+[guid]::NewGuid().ToString('N');[IO.File]::WriteAllBytes($temp,$bytes)
- try{
-  if([IO.File]::Exists($file)){[IO.File]::Replace($temp,$file,$null)}else{[IO.File]::Move($temp,$file)}
- }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
+  # Windows PowerShell 5.1 / .NET Framework may reject a null backup path
+  # passed to File.Replace(). Use a unique file alongside the destination.
+  # This is NOT the persistent, verified *.original.bak mod backup.
+  $nonce=[guid]::NewGuid().ToString('N')
+  $temp=$file+'.tmp.'+$nonce
+  $previous=$file+'.previous.'+$nonce+'.tmp'
+  [IO.File]::WriteAllBytes($temp,$bytes)
+  $success=$false
+  try{
+    if([IO.File]::Exists($file)){
+      [IO.File]::Replace($temp,$file,$previous)
+    }else{
+      [IO.File]::Move($temp,$file)
+    }
+    $success=$true
+  }finally{
+    if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}
+    if($success -and [IO.File]::Exists($previous)){
+      try{[IO.File]::Delete($previous)}
+      catch{Write-Warning "Nie można usunąć pomocniczej kopii: $previous"}
+    }
+    # On a failed replace keep the previous-file copy (if created)
+    # rather than silently deleting a possible recovery path.
+  }
 }
 function Install([string]$game,[bool]$apply){
  $asset=Join-Path $game 'Anvil Saga_Data\resources.assets'
@@ -197,7 +218,7 @@ function Install([string]$game,[bool]$apply){
  [byte[]]$raw=[IO.File]::ReadAllBytes($source);$p=ParseAsset $raw
  $trans=ReadTranslations $script:tsv;$t=Translate $p $trans;$hash=ShaBytes $raw
  Write-Host "Dopasowano $($t.Matched)/$($t.Total) rekordów; oryginalny SHA256 $hash"
- if(!$apply){Write-Host 'PODGLĄD: nie zmieniono plików gry.';return}
+ if(!$apply){Write-Host 'WERYFIKACJA: pliki gry nie zostały jeszcze zmienione.';return}
  [byte[]]$patch=RewriteAsset $p $t.Text
  $st=[ordered]@{schema=1;original_sha256=$hash;installed_sha256=(ShaBytes $patch);matched=$t.Matched;total=$t.Total}
  [byte[]]$stateBytes=$utf8.GetBytes(($st|ConvertTo-Json -Compress))
@@ -216,7 +237,7 @@ function Install([string]$game,[bool]$apply){
 function Uninstall([string]$game,[bool]$apply){
  $asset=Join-Path $game 'Anvil Saga_Data\resources.assets';$backup=$asset+'.anvil-saga-pl.original.bak';$state=$asset+'.anvil-saga-pl.state.json'
  $s=ReadState $asset $backup $state
- if(!$apply){Write-Host 'PODGLĄD: oryginał zachowany, odinstalowanie możliwe.';return}
+ if(!$apply){Write-Host 'WERYFIKACJA: kopia oryginału jest poprawna, przywrócenie możliwe.';return}
  AtomicWrite $asset ([IO.File]::ReadAllBytes($backup))
  if((ShaFile $asset) -cne $s.original_sha256){Fail 'Niezgodny zasób po przywróceniu; kopia zachowana'}
  [IO.File]::Delete($state);[IO.File]::Delete($backup)
@@ -259,29 +280,66 @@ function Normalize([string]$path){
  $p=$path.Trim().Trim('"');$p=$p -replace '(?i)[\\/]Anvil Saga_Data[\\/]resources\.assets$','';$p=$p -replace '(?i)[\\/]Anvil Saga_Data$','';return $p.TrimEnd([char[]]@('\','/'))
 }
 function Main {
+ if($Apply -and $Preview){Fail 'Nie używaj jednocześnie -Apply i -Preview'}
  $found=@(GameCandidates)
  if($List){foreach($p in $found){Write-Host $p};return}
  $game=$null
  if($GameDir){$game=Normalize $GameDir}
  elseif($env:ANVIL_SAGA_GAME_DIR){$game=Normalize $env:ANVIL_SAGA_GAME_DIR}
- elseif($NonInteractive){if($found.Count -ne 1){Fail 'Wymagany jeden katalog gry: podaj -GameDir'};$game=$found[0]}
- else{
-  if($found.Count){Write-Host 'Znalezione instalacje Anvil Saga:';for($i=0;$i -lt $found.Count;$i++){Write-Host ('  '+($i+1)+'. '+$found[$i])}}
-  else{Write-Host 'Nie znaleziono Anvil Saga automatycznie.'}
-  $prompt='Wybierz numer, M - własna ścieżka, Q - anuluj';if($found.Count -eq 1){$prompt+=' [Enter = 1]'}
-  $choice=Read-Host $prompt
-  if(!$choice -and $found.Count -eq 1){$choice='1'}
-  if($choice -match '^[Qq]$'){Fail 'Anulowano'}
-  if($choice -match '^\d+$' -and [int]$choice -ge 1 -and [int]$choice -le $found.Count){$game=$found[[int]$choice-1]}
-  else{$game=Normalize (Read-Host 'Podaj pełny katalog gry lub zasób resources.assets')}
+ elseif($NonInteractive){
+  if($found.Count -ne 1){Fail 'Wskaż jedną instalację przez -GameDir albo ANVIL_SAGA_GAME_DIR'}
+  $game=$found[0]
  }
- if(!$game){Fail 'Nie wskazano katalogu gry'}
- if(!(Test-Path -LiteralPath (Join-Path $game 'Anvil Saga_Data\resources.assets') -PathType Leaf)){Fail "Niepoprawna ścieżka: $game"}
+ else{
+  if($found.Count -eq 0){
+   Write-Host 'Nie znaleziono Anvil Saga automatycznie.'
+   $typed=Read-Host 'Podaj katalog gry (Q - anuluj)'
+   if($typed -match '^[Qq]$'){Write-Host 'Anulowano.';return}
+   $game=Normalize $typed
+  }else{
+   Write-Host 'Znalezione instalacje Anvil Saga:'
+   for($i=0;$i -lt $found.Count;$i++){Write-Host ('  '+($i+1)+'. '+$found[$i])}
+   $prompt='Wybierz numer, M - własna ścieżka, Q - anuluj'
+   if($found.Count -eq 1){$prompt+=' [Enter = 1]'}
+   $choice=Read-Host $prompt
+   if(!$choice -and $found.Count -eq 1){$choice='1'}
+   if($choice -match '^[Qq]$'){Write-Host 'Anulowano.';return}
+   if($choice -match '^\d+$' -and [long]$choice -ge 1 -and [long]$choice -le $found.Count){
+    $game=$found[[int]$choice-1]
+   }elseif($choice -match '^[Mm]$'){
+    $typed=Read-Host 'Podaj katalog gry lub ścieżkę resources.assets (Q - anuluj)'
+    if($typed -match '^[Qq]$'){Write-Host 'Anulowano.';return}
+    $game=Normalize $typed
+   }else{
+    # Pozwól również wkleić ścieżkę bez wybierania M.
+    $game=Normalize $choice
+   }
+  }
+ }
+ # Ścieżkę można poprawić bez ponownego uruchamiania skryptu.
+ while(!$game -or !(Test-Path -LiteralPath (Join-Path $game 'Anvil Saga_Data\resources.assets') -PathType Leaf)){
+  if($NonInteractive){Fail "Niepoprawna ścieżka do Anvil Saga: $game"}
+  Write-Host "Nie znaleziono pliku Anvil Saga_Data\resources.assets w katalogu: $game" -ForegroundColor Yellow
+  $typed=Read-Host 'Wpisz poprawny katalog gry lub ścieżkę resources.assets (Q - anuluj)'
+  if($typed -match '^[Qq]$'){Write-Host 'Anulowano.';return}
+  $game=Normalize $typed
+ }
  if(Get-Process -Name 'Anvil Saga','AnvilSaga' -ErrorAction SilentlyContinue){Fail 'Gra Anvil Saga jest uruchomiona. Zamknij ją'}
  Write-Host "Katalog gry: $game"
  if($Action -eq 'install'){Install $game $false}else{Uninstall $game $false}
- if(!$Apply){return}
- if(!$NonInteractive){if((Read-Host 'Wpisz TAK, aby zmienić plik gry') -cne 'TAK'){Write-Host 'Anulowano';return}}
+ # Domyślnie: tryb interaktywny przechodzi do instalacji / odinstalowania.
+ # -Preview wymusza brak zapisu. Automatyzacja -NonInteractive nadal wymaga -Apply.
+ $doApply=(!$Preview -and (!$NonInteractive -or $Apply))
+ if(!$doApply){Write-Host 'PODGLĄD: żadnych zmian nie zapisano.';return}
+ if(!$NonInteractive){
+  $operation=if($Action -eq 'install'){'zainstalować spolszczenie'}else{'przywrócić oryginalne pliki gry'}
+  $confirmation=Read-Host "Czy $operation? [T/n; Enter = TAK]"
+  if($confirmation -and $confirmation -notmatch '^(?i:t|tak|y|yes)$'){
+   Write-Host 'Anulowano. Nie dokonano zmian.'
+   return
+  }
+ }
+ Write-Host 'Wykonuję operację na wskazanym katalogu gry...'
  if($Action -eq 'install'){Install $game $true}else{Uninstall $game $true}
 }
 try{Main;exit 0}catch{Write-Host "BŁĄD: $($_.Exception.Message)" -ForegroundColor Red;exit 1}

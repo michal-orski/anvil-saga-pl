@@ -50,7 +50,16 @@ install-windows.cmd -GameDir "D:\SteamLibrary\steamapps\common\Anvil Saga"
 uninstall-windows.cmd -GameDir "D:\SteamLibrary\steamapps\common\Anvil Saga"
 ```
 
-Bez parametrów skrypt uruchomiony dwuklikiem zapyta o ścieżkę i potwierdzenie. Z parametrem `-Apply` można zatwierdzić zapis. Nie ma potrzeby instalowania programu `.exe` ani zmieniania globalnych ustawień PowerShell.
+**Uruchomienie dwuklikiem domyślnie instaluje lub odinstalowuje spolszczenie** — po pokazaniu wykrytej ścieżki (lub wpisaniu własnej) i potwierdzeniu operacji. Po zaakceptowaniu lokalizacji wystarczy nacisnąć Enter przy pytaniu końcowym. Nie trzeba dopisywać `-Apply`.
+
+Aby wyświetlić wyłącznie podgląd **bez zapisu**, użyj `-Preview`:
+
+```bat
+install-windows.cmd -Preview
+uninstall-windows.cmd -Preview
+```
+
+W trybie automatycznym `-NonInteractive` zapis jest celowo wyłączony, dopóki jawnie nie podasz `-Apply`, np. `install-windows.cmd -GameDir "D:\SteamLibrary\steamapps\common\Anvil Saga" -NonInteractive -Apply`. `-List` zawsze tylko wyświetla lokalizacje. Nie ma potrzeby instalowania programu `.exe` ani zmieniania globalnych ustawień PowerShell.
 
 ### Włącz język polski
 
@@ -61,9 +70,21 @@ W grze wybierz **Settings → Language → Русский** (druga pozycja). Zas
 - Instalator odczytuje tylko lokalne `Anvil Saga_Data/resources.assets` i wymaga formatu Unity SerializedFile v20.
 - Przed instalacją tworzy `resources.assets.anvil-saga-pl.original.bak` oraz `resources.assets.anvil-saga-pl.state.json` w katalogu gry.
 - Weryfikuje sumy SHA-256 przed zmianą i przed odinstalowaniem. Odmówi pracy, jeżeli plik został zmieniony zewnętrznie lub wykryto potencjalnie kolidującą kopię innego moda.
-- **Podgląd** (bez `--apply` na Linux lub `-Apply` na Windows) nie zapisuje plików.
+- **Podgląd**: Linux bez `--apply`; Windows z `-Preview` (lub `-NonInteractive` bez `-Apply`) — bez zapisu. Zwykły dwuklik na Windows uruchamia instalację/deinstalację po potwierdzeniu.
 - Odinstalowanie przywraca oryginał. Można też skorzystać ze Steam → Właściwości → Zainstalowane pliki → Sprawdź spójność plików gry.
 - Przed operacją zamknij grę. Nie usuwaj ręcznie kopii `.bak` i pliku `.state.json`, dopóki spolszczenie jest zainstalowane.
+
+## Gdy instalacja Windows przerwie się z błędem
+
+Jeśli podgląd przechodzi, ale zapis kończy się błędem, **nie ponawiaj instalacji w ciemno**. W katalogu `Anvil Saga_Data` sprawdź obecność:
+
+- `resources.assets` — aktualny plik gry;
+- `resources.assets.anvil-saga-pl.original.bak` — kopia oryginału, jeśli została utworzona;
+- `resources.assets.anvil-saga-pl.state.json` — stan ukończonej instalacji.
+
+Nie usuwaj ani nie zmieniaj tych plików bez porównania sum SHA-256. W szczególności zachowaj kopię `.bak`, jeżeli istnieje. Po aktualizacji patchera zalecamy najpierw próbę instalacji i deinstalacji **na kopii pliku gry**, a dopiero później pracę na oryginalnym katalogu Steam.
+
+W wersji Windows poprawiono atomową wymianę pliku (`File.Replace`): trzeci argument ma teraz poprawną, tymczasową ścieżkę zamiast wartości `null`. Test instalacji na rzeczywistym Windows wymaga ponownego potwierdzenia po tej zmianie.
 
 ## Struktura
 
@@ -86,6 +107,6 @@ Oryginalne zasoby, prywatne eksporty i kopie testowe nigdy nie trafiają do repo
 
 ## Status i ograniczenia
 
-Tłumaczenie: **9 815 / 9 815**. Poprzednia wersja spolszczenia została sprawdzona w grze na Linux. Nowy **skrypt linuksowy** porównano bajt po bajcie z poprzednim patchem na syntetycznym zasobie 9 815 tekstów. **Skrypt PowerShell na Windows wymaga weryfikacji na rzeczywistym Windows 10/11**, zanim wydamy wersję stabilną. Nie interpretuj samego pokrycia tekstów jako gwarancji kompletnej korekty językowej.
+Tłumaczenie: **9 815 / 9 815**. Poprzednia wersja spolszczenia została sprawdzona w grze na Linux. Nowy **skrypt linuksowy** porównano bajt po bajcie z poprzednim patchem na syntetycznym zasobie 9 815 tekstów. **Instalator PowerShell na Windows przeszedł wykrywanie gry i podgląd; zapisywanie wymaga ponownego testu po poprawce atomowej podmiany pliku**, zanim wydamy wersję stabilną. Nie interpretuj samego pokrycia tekstów jako gwarancji kompletnej korekty językowej.
 
 Narzędzia instalacyjne w tym repozytorium zostały opracowane niezależnie; francuski projekt `bret17/anvil-saga-fr` stanowił jedynie punkt odniesienia dla układu projektu. Prawa do gry i jej tekstów należą do ich właścicieli; publikacja przekładu może wymagać ich zgody.
